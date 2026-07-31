@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nederlands – Woordenschat &amp; Grammatica Toets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EAF0EC; --surface:#FFFFFF; --ink:#1E2A27; --muted:#5E6E68;
+    --line:#D6E0DA; --line-strong:#BFCEC6;
+    --accent:#2E7A67; --accent-ink:#1D5546;
+    --correct:#2C7A46; --correct-bg:#E1F0E6;
+    --wrong:#B8483A; --wrong-bg:#F8E5E1;
+    --amber:#DCA23C;
+    --radius:16px; --shadow:0 1px 2px rgba(30,42,39,.06),0 8px 24px rgba(30,42,39,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif; line-height:1.55; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:820px; margin:0 auto; padding:0 20px 120px}
+
+  header.intro{padding:56px 0 24px}
+  .eyebrow{font-size:.78rem; letter-spacing:.16em; text-transform:uppercase; color:var(--accent-ink); font-weight:600; margin:0 0 12px}
+  h1{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:clamp(2rem,5.5vw,3.1rem); line-height:1.02; margin:0 0 14px; letter-spacing:-.02em}
+  .lead{font-size:1.05rem; color:var(--muted); max-width:60ch; margin:0}
+  .rules{margin:22px 0 0; padding:16px 18px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); font-size:.92rem; color:var(--muted)}
+  .rules b{color:var(--ink)}
+  .rules ul{margin:8px 0 0; padding-left:18px} .rules li{margin:3px 0}
+
+  .scorebar{position:sticky; top:0; z-index:20; background:rgba(234,240,236,.86); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); margin:0 -20px; padding:12px 20px}
+  .scorebar-inner{max-width:820px; margin:0 auto; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+  .pill{display:inline-flex; align-items:center; gap:7px; font-weight:600; font-size:.9rem; padding:5px 12px; border-radius:999px; background:var(--surface); border:1px solid var(--line)}
+  .pill .dot{width:9px; height:9px; border-radius:50%}
+  .pill.good .dot{background:var(--correct)} .pill.good b{color:var(--correct)}
+  .pill.bad .dot{background:var(--wrong)} .pill.bad b{color:var(--wrong)}
+  .pill.left .dot{background:var(--line-strong)}
+  .track{flex:1 1 120px; height:9px; background:var(--line); border-radius:999px; overflow:hidden; min-width:100px}
+  .track > i{display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--accent),var(--amber)); border-radius:999px; transition:width .4s ease}
+  .track-label{font-variant-numeric:tabular-nums; font-weight:700; font-size:.9rem; color:var(--accent-ink)}
+
+  section.part{margin-top:40px}
+  .part-head{display:flex; align-items:baseline; gap:12px; margin:0 0 4px}
+  .part-num{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:1rem; color:var(--accent); background:var(--correct-bg); border-radius:8px; padding:2px 9px}
+  .part-head h2{font-family:"Bricolage Grotesque",sans-serif; font-weight:700; font-size:1.4rem; margin:0; letter-spacing:-.01em}
+  .part-sub{color:var(--muted); font-size:.92rem; margin:2px 0 18px}
+
+  .q{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px 18px 16px; margin:14px 0; box-shadow:var(--shadow); transition:border-color .2s}
+  .q .qhead{display:flex; gap:10px; align-items:flex-start; margin-bottom:12px}
+  .q .badge{flex:none; font-size:.7rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--accent-ink); background:var(--correct-bg); padding:3px 8px; border-radius:6px; margin-top:2px}
+  .q .prompt{font-size:1.02rem; font-weight:500}
+  .q .prompt .hint{display:block; font-size:.85rem; color:var(--muted); font-weight:400; margin-top:3px}
+  .q .prompt .gap{color:var(--accent); font-weight:700; letter-spacing:1px}
+  .q .prompt em{color:var(--accent-ink); font-style:normal; font-weight:600}
+  .q .prompt b{color:var(--ink)}
+
+  .opts{display:grid; gap:8px}
+  .opt{display:flex; align-items:center; gap:10px; padding:11px 14px; border:1.5px solid var(--line); border-radius:12px; cursor:pointer; font-size:.98rem; background:#fff; transition:.15s; text-align:left; font-family:inherit; color:inherit}
+  .opt:hover:not(:disabled){border-color:var(--accent); background:#fafcfb}
+  .opt .mark{flex:none; width:20px; height:20px; border-radius:50%; border:2px solid var(--line-strong); display:grid; place-items:center; font-size:.7rem; color:#fff}
+  .opt:disabled{cursor:default}
+  .opt.chosen{border-color:var(--accent)}
+  .opt.correct{border-color:var(--correct); background:var(--correct-bg)}
+  .opt.correct .mark{background:var(--correct); border-color:var(--correct)}
+  .opt.wrong{border-color:var(--wrong); background:var(--wrong-bg)}
+  .opt.wrong .mark{background:var(--wrong); border-color:var(--wrong)}
+  .opt.reveal{border-color:var(--correct); border-style:dashed}
+
+  .answerline{display:flex; gap:8px; flex-wrap:wrap}
+  .answerline input[type=text]{flex:1 1 220px; min-width:0; font:inherit; font-size:1rem; padding:11px 14px; border:1.5px solid var(--line-strong); border-radius:12px; background:#fff; color:var(--ink)}
+  .answerline input[type=text]:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(46,122,103,.15)}
+  .answerline input:disabled{background:#f6f8f7; color:var(--muted)}
+  .btn{font:inherit; font-weight:600; font-size:.95rem; padding:11px 18px; border-radius:12px; border:1.5px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; transition:.15s}
+  .btn:hover{background:var(--accent-ink); border-color:var(--accent-ink)}
+  .btn:disabled{opacity:.5; cursor:default}
+  .btn.ghost{background:#fff; color:var(--accent-ink)}
+  .btn.ghost:hover{background:var(--correct-bg)}
+
+  .fb{margin-top:12px; font-size:.92rem; font-weight:500; display:none; padding:10px 13px; border-radius:11px}
+  .fb.show{display:block}
+  .fb.ok{background:var(--correct-bg); color:var(--correct)}
+  .fb.no{background:var(--wrong-bg); color:var(--wrong)}
+  .fb .sol{color:var(--ink)} .fb .sol b{color:var(--accent-ink)}
+  .q.done{border-color:var(--line-strong)}
+
+  .results{margin-top:48px; background:var(--surface); border:1px solid var(--line); border-radius:22px; padding:30px; text-align:center; box-shadow:var(--shadow); display:none}
+  .results.show{display:block; animation:pop .5s ease}
+  @keyframes pop{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:none}}
+  .ring{--pct:0; width:180px; height:180px; margin:6px auto 18px; border-radius:50%;
+    background:conic-gradient(var(--accent) calc(var(--pct)*1%), var(--line) 0); display:grid; place-items:center}
+  .ring::before{content:""; position:absolute; width:132px; height:132px; border-radius:50%; background:var(--surface)}
+  .ring .num{position:relative; font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:2.6rem; line-height:1}
+  .ring .num small{display:block; font-size:.85rem; font-weight:600; color:var(--muted); letter-spacing:.04em; margin-top:4px}
+  .results h2{font-family:"Bricolage Grotesque",sans-serif; margin:0 0 6px; font-size:1.6rem}
+  .results .msg{color:var(--muted); margin:0 0 8px}
+  .results .tally{font-size:1rem; margin:10px 0 20px}
+  .results .tally b.g{color:var(--correct)} .results .tally b.r{color:var(--wrong)}
+  .footer{margin-top:34px; text-align:center; color:var(--muted); font-size:.85rem}
+
+  @media (max-width:520px){
+    header.intro{padding:40px 0 18px}
+    .q{padding:16px 14px}
+    .scorebar-inner{gap:9px}
+    .pill{font-size:.82rem; padding:4px 10px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="intro">
+    <p class="eyebrow">Nederlands · A2 – B1/B2</p>
+    <h1>Woordenschat &amp; grammatica toets</h1>
+    <p class="lead">Test je kennis van de woorden, werkwoorden en vaste uitdrukkingen uit de les. De oefeningen en de antwoorden staan telkens in een <b>andere volgorde</b> — herlaad de pagina voor een nieuwe mix. Je krijgt meteen feedback en op het einde een score.</p>
+    <div class="rules">
+      <b>Zo werkt het:</b>
+      <ul>
+        <li>Kies bij meerkeuze een antwoord, of typ je antwoord en druk op <b>Controleer</b> (of Enter).</li>
+        <li>Hoofdletters en leestekens maken niet uit — <b>maar spelfouten wél</b>, dus let op de spelling.</li>
+        <li>Bij een fout zie je meteen het juiste antwoord. Je score telt bovenaan mee.</li>
+      </ul>
+    </div>
+  </header>
+
+  <div class="scorebar">
+    <div class="scorebar-inner">
+      <span class="pill good"><span class="dot"></span>Goed <b id="cGood">0</b></span>
+      <span class="pill bad"><span class="dot"></span>Fout <b id="cBad">0</b></span>
+      <span class="pill left"><span class="dot"></span>Nog <b id="cLeft">0</b></span>
+      <span class="track"><i id="bar"></i></span>
+      <span class="track-label" id="pctLbl">0%</span>
+    </div>
+  </div>
+
+  <main id="quiz"></main>
+
+  <div class="results" id="results">
+    <div class="ring" id="ring" style="position:relative"><span class="num" id="ringPct">0%<small>score</small></span></div>
+    <h2 id="resTitle">Klaar!</h2>
+    <p class="msg" id="resMsg"></p>
+    <p class="tally">Goed: <b class="g" id="resGood">0</b> &nbsp;·&nbsp; Fout: <b class="r" id="resBad">0</b> &nbsp;·&nbsp; Totaal: <b id="resTot">0</b></p>
+    <button class="btn ghost" onclick="location.reload()">Opnieuw beginnen (nieuwe volgorde)</button>
+  </div>
+
+  <p class="footer">Gemaakt op basis van je eigen lesmateriaal · veel succes! 🍀</p>
+</div>
+
+<script>
+/* ============================================================
+   DATA — "mc": opts + a(text) ; "text": accept a[] (+hint, ph)
+   Answer options and section/item order are shuffled at runtime.
+   ============================================================ */
+const DATA = [
+
+ { title:"Woordenschat A2 — betekenis", sub:"Kies de juiste Poolse betekenis.", items:[
+   {type:"mc", q:"de spieren", opts:["mięśnie","stawy","kości","ścięgna"], a:"mięśnie"},
+   {type:"mc", q:"de gewrichten", opts:["stawy","mięśnie","plecy","ramiona"], a:"stawy"},
+   {type:"mc", q:"de houding", opts:["postawa","kontuzja","kondycja","drzemka"], a:"postawa"},
+   {type:"mc", q:"de blessure", opts:["kontuzja","postawa","współpraca","wysiłek"], a:"kontuzja"},
+   {type:"mc", q:"de conditie", opts:["kondycja","postawa","spokój","wyzwanie"], a:"kondycja"},
+   {type:"mc", q:"de spierpijn", opts:["ból mięśni","ból głowy","sztywność","kontuzja"], a:"ból mięśni"},
+   {type:"mc", q:"stijf", opts:["sztywny","spokojny","zmęczony","zdrowy"], a:"sztywny"},
+   {type:"mc", q:"moe", opts:["zmęczony","wdzięczny","świadomy","rozsądny"], a:"zmęczony"},
+   {type:"mc", q:"rustig", opts:["spokojnie / spokojny","szybko","sztywno","głośno"], a:"spokojnie / spokojny"},
+   {type:"mc", q:"genoeg", opts:["wystarczająco / dosyć","za mało","za dużo","prawie"], a:"wystarczająco / dosyć"},
+   {type:"mc", q:"meteen", opts:["od razu","później","czasami","nigdy"], a:"od razu"},
+   {type:"mc", q:"het dutje", opts:["drzemka","projekt","przykład","spacer"], a:"drzemka"},
+   {type:"mc", q:"de rustdag", opts:["dzień odpoczynku","dzień pracy","weekend","święto"], a:"dzień odpoczynku"},
+   {type:"mc", q:"gezond", opts:["zdrowy","chory","silny","szybki"], a:"zdrowy"},
+ ]},
+
+ { title:"Woordenschat B1–B2 — betekenis", sub:"Kies de juiste Poolse betekenis.", items:[
+   {type:"mc", q:"zelfstandig(e)", opts:["osoba samozatrudniona","pracownik etatowy","kolega z pracy","szef"], a:"osoba samozatrudniona"},
+   {type:"mc", q:"de carrière", opts:["kariera","wartość","wyzwanie","postęp"], a:"kariera"},
+   {type:"mc", q:"de waarden", opts:["wartości","oczekiwania","wyzwania","wady"], a:"wartości"},
+   {type:"mc", q:"de duidelijkheid", opts:["jasność","wątpliwość","niepewność","spokój"], a:"jasność"},
+   {type:"mc", q:"twijfelen", opts:["wątpić / być niepewnym","oceniać","zarabiać","osiągać"], a:"wątpić / być niepewnym"},
+   {type:"mc", q:"oprichten", opts:["zakładać (firmę)","oferować","zamykać","porównywać"], a:"zakładać (firmę)"},
+   {type:"mc", q:"aanbieden", opts:["oferować","oceniać","wątpić","osiągać"], a:"oferować"},
+   {type:"mc", q:"de zelfreflectie", opts:["autorefleksja","współpraca","oczekiwanie","postanowienie"], a:"autorefleksja"},
+   {type:"mc", q:"beoordelen", opts:["oceniać","zakładać","zapraszać","zawieszać"], a:"oceniać"},
+   {type:"mc", q:"behalen", opts:["osiągać / zdobywać","tracić","budować","oszczędzać"], a:"osiągać / zdobywać"},
+   {type:"mc", q:"de uitdaging", opts:["wyzwanie","postęp","spokój","wartość"], a:"wyzwanie"},
+   {type:"mc", q:"voldoende", opts:["wystarczająco / wystarczający","niewystarczająco","świetnie","łatwo"], a:"wystarczająco / wystarczający"},
+   {type:"mc", q:"dankbaar", opts:["wdzięczny","niezadowolony","zmęczony","rozsądny"], a:"wdzięczny"},
+   {type:"mc", q:"de innerlijke rust", opts:["wewnętrzny spokój","dzień odpoczynku","zdrowy sen","dobra postawa"], a:"wewnętrzny spokój"},
+   {type:"mc", q:"verdienen", opts:["zarabiać / zasługiwać","wydawać","oszczędzać","tracić"], a:"zarabiać / zasługiwać"},
+   {type:"mc", q:"de verwachtingen", opts:["oczekiwania","wartości","wyzwania","wyniki"], a:"oczekiwania"},
+   {type:"mc", q:"verstandig", opts:["rozsądny","sztywny","wdzięczny","świadomy"], a:"rozsądny"},
+   {type:"mc", q:"ingewikkeld", opts:["skomplikowany","łatwy","jasny","spokojny"], a:"skomplikowany"},
+   {type:"mc", q:"bewust", opts:["świadomy","nieświadomy","rozsądny","pewny"], a:"świadomy"},
+   {type:"mc", q:"de weerstand (opbouwen)", opts:["wytrzymałość","kondycja","spokój","wartość"], a:"wytrzymałość"},
+   {type:"mc", q:"de vooruitgang", opts:["postęp","wyzwanie","spokój","kariera"], a:"postęp"},
+   {type:"mc", q:"beschuldigen", opts:["oskarżać / posądzać","chwalić","doceniać","zapraszać"], a:"oskarżać / posądzać"},
+ ]},
+
+ { title:"Kies het juiste woord", sub:"Welk woord past in de zin? (gebruik)", items:[
+   {type:"mc", q:"Na een lange werkdag heb ik geen energie meer en doe ik een kort ___.", opts:["dutje","voorbeeld","verslag"], a:"dutje"},
+   {type:"mc", q:"Zij is heel ___: ze denkt altijd goed na voordat ze beslist.", opts:["verstandig","stijf","moe"], a:"verstandig"},
+   {type:"mc", q:"Twee keer per week ga ik lopen om mijn ___ te verbeteren.", opts:["conditie","blessure","houding"], a:"conditie"},
+   {type:"mc", q:"Hij heeft zijn knie bezeerd tijdens het voetbal en is nu ___.", opts:["geblesseerd","genegeerd","verbeterd"], a:"geblesseerd"},
+   {type:"mc", q:"Als je de hele dag krom voor je laptop zit, krijg je een slechte ___.", opts:["houding","samenwerking","score"], a:"houding"},
+   {type:"mc", q:"In deze app kan ik mijn ___ van vorige maand met deze maand vergelijken.", opts:["resultaten","blessures","dutjes"], a:"resultaten"},
+   {type:"mc", q:"Onze chef wil dat de twee teams beter gaan ___.", opts:["samenwerken","negeren","twijfelen"], a:"samenwerken"},
+   {type:"mc", q:"Ik ben zo ___ voor alle hulp die ik heb gekregen.", opts:["dankbaar","stijf","moe"], a:"dankbaar"},
+   {type:"mc", q:"Een nieuwe taal leren is een grote ___, maar ook heel leuk.", opts:["uitdaging","carrière","waarde"], a:"uitdaging"},
+   {type:"mc", q:"Ze werkt niet voor een baas; ze is ___.", opts:["zelfstandig","werknemer","collega"], a:"zelfstandig"},
+   {type:"mc", q:"Na het sporten heb ik altijd wat ___ in mijn benen.", opts:["spierpijn","duidelijkheid","rust"], a:"spierpijn"},
+   {type:"mc", q:"Kun je alsjeblieft de instructies niet ___? Ze zijn belangrijk.", opts:["negeren","vergelijken","waarderen"], a:"negeren"},
+   {type:"mc", q:"Ik wil dit jaar mijn eigen bedrijf ___.", opts:["oprichten","behalen","aanbieden"], a:"oprichten"},
+   {type:"mc", q:"Zes op tien is niet slecht, maar ik vind het niet ___.", opts:["voldoende","duidelijk","dankbaar"], a:"voldoende"},
+   {type:"mc", q:"Hoeveel denk je dat een verpleegkundige per maand ___?", opts:["verdient","twijfelt","beoordeelt"], a:"verdient"},
+   {type:"mc", q:"De coach ___ elke deelnemer een persoonlijk plan aan.", opts:["biedt","richt","behaalt"], a:"biedt"},
+ ]},
+
+ { title:"Vul in — perfectum", sub:"Typ de juiste vorm. Het hulpwerkwoord of voltooid deelwoord ontbreekt.", items:[
+   {type:"text", q:"Afgelopen zomer <span class='gap'>___</span> wij naar Spanje gereisd.", hint:"(reizen → hulpwerkwoord)", a:["zijn"], ph:"…"},
+   {type:"text", q:"Gisteravond heb ik een lekkere soep <span class='gap'>___</span>.", hint:"(koken → voltooid deelwoord)", a:["gekookt"], ph:"…"},
+   {type:"text", q:"Onze buren zijn altijd heel behulpzaam <span class='gap'>___</span>.", hint:"(zijn → voltooid deelwoord)", a:["geweest"], ph:"…"},
+   {type:"text", q:"Vanochtend heb ik twee uur <span class='gap'>___</span>.", hint:"(studeren → voltooid deelwoord)", a:["gestudeerd"], ph:"…"},
+   {type:"text", q:"Vorige week heb ik een nieuwe collega <span class='gap'>___</span>.", hint:"(ontmoeten → voltooid deelwoord)", a:["ontmoet"], ph:"…"},
+   {type:"text", q:"We <span class='gap'>___</span> het hele weekend thuis gebleven.", hint:"(blijven → hulpwerkwoord)", a:["zijn"], ph:"…"},
+   {type:"text", q:"Hij heeft vorig jaar veel geld aan reizen <span class='gap'>___</span>.", hint:"(uitgeven → voltooid deelwoord)", a:["uitgegeven"], ph:"…"},
+   {type:"text", q:"Ik <span class='gap'>___</span> nog nooit naar Portugal geweest.", hint:"(zijn → hulpwerkwoord)", a:["ben"], ph:"…"},
+ ]},
+
+ { title:"Om … te … — maak er één zin van", sub:"Combineer de twee delen tot één zin met de constructie <em>om … te …</em>.", items:[
+   {type:"text", q:"<b>Ik ga naar de bibliotheek.</b> + <b>Ik wil een boek lenen.</b>", ph:"Ik ga … om … te …", a:["ik ga naar de bibliotheek om een boek te lenen"]},
+   {type:"text", q:"<b>Zij spaart geld.</b> + <b>Zij wil een huis kopen.</b>", ph:"… om … te …", a:["zij spaart geld om een huis te kopen","ze spaart geld om een huis te kopen"]},
+   {type:"text", q:"<b>Wij staan vroeg op.</b> + <b>Wij willen de zonsopgang zien.</b>", ph:"… om … te …", a:["wij staan vroeg op om de zonsopgang te zien","we staan vroeg op om de zonsopgang te zien"]},
+   {type:"text", q:"<b>Hij belt de dokter.</b> + <b>Hij wil een afspraak maken.</b>", ph:"… om … te …", a:["hij belt de dokter om een afspraak te maken"]},
+   {type:"text", q:"<b>Ze neemt de trein.</b> + <b>Ze wil sneller in Brussel zijn.</b>", ph:"… om … te …", a:["ze neemt de trein om sneller in brussel te zijn","zij neemt de trein om sneller in brussel te zijn"]},
+   {type:"text", q:"<b>We eten gezond.</b> + <b>We willen fit blijven.</b>", ph:"… om … te …", a:["we eten gezond om fit te blijven","wij eten gezond om fit te blijven"]},
+ ]},
+
+ { title:"Scheidbare werkwoorden — vertaal naar het Nederlands", sub:"Typ het Nederlandse (scheidbare) werkwoord in de infinitief.", items:[
+   {type:"text", q:"wstawać", a:["opstaan"], ph:"infinitief…"},
+   {type:"text", q:"sprzątać", a:["opruimen"], ph:"infinitief…"},
+   {type:"text", q:"zakładać (ubranie)", a:["aantrekken"], ph:"infinitief…"},
+   {type:"text", q:"wychodzić (na miasto)", a:["uitgaan"], ph:"infinitief…"},
+   {type:"text", q:"odbierać (np. paczkę)", a:["ophalen"], ph:"infinitief…"},
+   {type:"text", q:"kończyć (coś)", a:["afmaken"], ph:"infinitief…"},
+   {type:"text", q:"zawieszać", a:["ophangen"], ph:"infinitief…"},
+   {type:"text", q:"zmywać (naczynia)", a:["afwassen"], ph:"infinitief…"},
+   {type:"text", q:"sprawdzać", a:["nakijken","controleren"], ph:"infinitief…"},
+   {type:"text", q:"zapisywać", a:["opschrijven"], ph:"infinitief…"},
+   {type:"text", q:"włączać", a:["aanzetten","aandoen"], ph:"infinitief…"},
+   {type:"text", q:"wyłączać", a:["uitzetten","uitdoen","afsluiten"], ph:"infinitief…"},
+   {type:"text", q:"zapraszać", a:["uitnodigen"], ph:"infinitief…"},
+   {type:"text", q:"pakować", a:["inpakken"], ph:"infinitief…"},
+   {type:"text", q:"wracać", a:["teruggaan","terugkomen"], ph:"infinitief…"},
+   {type:"text", q:"dzwonić", a:["opbellen","bellen"], ph:"infinitief…"},
+ ]},
+
+ { title:"Vertaal naar het Nederlands — zinnen", sub:"Vertaal de Poolse zin. Gebruik het scheidbare werkwoord tussen haakjes.", items:[
+   {type:"text", q:"Codziennie wstaję o siódmej.", hint:"(opstaan)", a:["ik sta elke dag om zeven uur op","ik sta elke dag om 7 uur op","elke dag sta ik om zeven uur op","elke dag sta ik om 7 uur op","ik sta iedere dag om zeven uur op","ik sta iedere dag om 7 uur op","iedere dag sta ik om zeven uur op","iedere dag sta ik om 7 uur op"], ph:"in het Nederlands…"},
+   {type:"text", q:"Sprzątam swój pokój.", hint:"(opruimen)", a:["ik ruim mijn kamer op"], ph:"in het Nederlands…"},
+   {type:"text", q:"Włączam telewizor.", hint:"(aanzetten)", a:["ik zet de televisie aan","ik zet de tv aan","ik doe de televisie aan","ik doe de tv aan"], ph:"in het Nederlands…"},
+   {type:"text", q:"Zapraszam moich przyjaciół.", hint:"(uitnodigen)", a:["ik nodig mijn vrienden uit","ik nodig mijn vriendinnen uit"], ph:"in het Nederlands…"},
+   {type:"text", q:"Dziś wieczorem wychodzę.", hint:"(uitgaan)", a:["ik ga vanavond uit","vanavond ga ik uit"], ph:"in het Nederlands…"},
+   {type:"text", q:"Dzwonię do mojej mamy.", hint:"(opbellen)", a:["ik bel mijn moeder op","ik bel mijn mama op","ik bel mijn moeder","ik bel mijn mama"], ph:"in het Nederlands…"},
+ ]},
+
+ { title:"Trappen van vergelijking", sub:"Typ de vergrotende of overtreffende trap van het woord tussen haakjes.", items:[
+   {type:"text", q:"Een fiets is <span class='gap'>___</span> dan een auto in de stad.", hint:"(handig)", a:["handiger"], ph:"…"},
+   {type:"text", q:"Deze koffie is <span class='gap'>___</span> dan die van gisteren.", hint:"(sterk)", a:["sterker"], ph:"…"},
+   {type:"text", q:"In de winter zijn de dagen <span class='gap'>___</span> dan in de zomer.", hint:"(kort)", a:["korter"], ph:"…"},
+   {type:"text", q:"Dit boek is <span class='gap'>___</span> dan de film.", hint:"(goed → vergrotende trap)", a:["beter"], ph:"…"},
+   {type:"text", q:"Van alle seizoenen vind ik de lente het <span class='gap'>___</span>.", hint:"(mooi → overtreffende trap)", a:["mooist","mooiste"], ph:"…"},
+   {type:"text", q:"Mijn nieuwe schoenen zijn <span class='gap'>___</span> dan mijn oude.", hint:"(comfortabel)", a:["comfortabeler"], ph:"…"},
+   {type:"text", q:"Deze rugzak is de <span class='gap'>___</span> van de hele winkel.", hint:"(duur → overtreffende trap)", a:["duurste"], ph:"…"},
+   {type:"text", q:"Na een goede nachtrust voel ik me veel <span class='gap'>___</span>.", hint:"(energiek → vergrotende trap)", a:["energieker"], ph:"…"},
+   {type:"text", q:"Amsterdam is <span class='gap'>___</span> dan Utrecht.", hint:"(groot)", a:["groter"], ph:"…"},
+   {type:"text", q:"Ik drink <span class='gap'>___</span> thee dan koffie.", hint:"(graag → vergrotende trap)", a:["liever"], ph:"…"},
+   {type:"text", q:"Zij loopt <span class='gap'>___</span> dan haar broer.", hint:"(snel)", a:["sneller"], ph:"…"},
+   {type:"text", q:"Dit is de <span class='gap'>___</span> oefening van de les.", hint:"(moeilijk → overtreffende trap)", a:["moeilijkste"], ph:"…"},
+ ]},
+
+ { title:"Onregelmatige trappen — overtreffende trap", sub:"Vul de overtreffende trap in (met <em>het</em>).", items:[
+   {type:"text", q:"goed → beter → <span class='gap'>het ___</span>", a:["best","het best"], ph:"…"},
+   {type:"text", q:"veel → meer → <span class='gap'>het ___</span>", a:["meest","het meest"], ph:"…"},
+   {type:"text", q:"graag → liever → <span class='gap'>het ___</span>", a:["liefst","het liefst"], ph:"…"},
+   {type:"text", q:"weinig → minder → <span class='gap'>het ___</span>", a:["minst","het minst"], ph:"…"},
+ ]},
+
+ { title:"Vertaal naar het Nederlands — woorden", sub:"Typ de Nederlandse vertaling (met lidwoord waar mogelijk).", items:[
+   {type:"text", q:"mięśnie", a:["de spieren","spieren"], ph:"in het Nederlands…"},
+   {type:"text", q:"stawy", a:["de gewrichten","gewrichten"], ph:"in het Nederlands…"},
+   {type:"text", q:"wdzięczny", a:["dankbaar"], ph:"in het Nederlands…"},
+   {type:"text", q:"wyzwanie", a:["de uitdaging","uitdaging"], ph:"in het Nederlands…"},
+   {type:"text", q:"wątpić", a:["twijfelen"], ph:"in het Nederlands…"},
+   {type:"text", q:"zarabiać", a:["verdienen"], ph:"in het Nederlands…"},
+   {type:"text", q:"wartości", a:["de waarden","waarden"], ph:"in het Nederlands…"},
+   {type:"text", q:"postęp", a:["de vooruitgang","vooruitgang"], ph:"in het Nederlands…"},
+   {type:"text", q:"oceniać", a:["beoordelen"], ph:"in het Nederlands…"},
+   {type:"text", q:"porównywać", a:["vergelijken"], ph:"in het Nederlands…"},
+   {type:"text", q:"świadomy", a:["bewust"], ph:"in het Nederlands…"},
+   {type:"text", q:"skomplikowany", a:["ingewikkeld","complex","gecompliceerd"], ph:"in het Nederlands…"},
+   {type:"text", q:"zakładać (firmę)", a:["oprichten"], ph:"in het Nederlands…"},
+   {type:"text", q:"średnia", a:["het gemiddelde","gemiddelde"], ph:"in het Nederlands…"},
+   {type:"text", q:"kontuzja", a:["de blessure","blessure"], ph:"in het Nederlands…"},
+   {type:"text", q:"postawa", a:["de houding","houding"], ph:"in het Nederlands…"},
+   {type:"text", q:"wystarczająco", a:["voldoende","genoeg"], ph:"in het Nederlands…"},
+   {type:"text", q:"od razu", a:["meteen","onmiddellijk","direct"], ph:"in het Nederlands…"},
+ ]},
+
+ { title:"Vaste uitdrukkingen — welke reactie past?", sub:"Lees de situatie en typ de passende uitdrukking uit de keuzelijst.<br><b>Keuzelijst:</b> Het hangt ervan af · Ik kijk er naar uit! · Ik kan er niets aan doen · Aan de slag! · Het lijkt me een goed idee · We hebben hier geen invloed op · Volgens mij … · Het heeft te maken met … · Het is verbonden met …", items:[
+   {type:"text", q:"Een vriend stelt voor om samen naar de bioscoop te gaan, en jij vindt dat een goed voorstel. Wat is je reactie?", a:["het lijkt me een goed idee","dat lijkt me een goed idee"], ph:"reactie…"},
+   {type:"text", q:"Iemand vraagt of je zaterdag meegaat wandelen. Je weet het nog niet: het is afhankelijk van het weer. Wat antwoord je?", a:["het hangt ervan af","dat hangt ervan af"], ph:"reactie…"},
+   {type:"text", q:"Je hebt volgende maand een grote reis geboekt en je bent er heel enthousiast over. Wat zeg je?", a:["ik kijk er naar uit","ik kijk ernaar uit"], ph:"reactie…"},
+   {type:"text", q:"De trein heeft vertraging, dus jij komt te laat op de afspraak. Het is niet jouw schuld. Wat zeg je?", a:["ik kan er niets aan doen","ik kan er niks aan doen"], ph:"reactie…"},
+   {type:"text", q:"De uitleg is klaar en het is tijd om met het werk te beginnen. Wat roep je enthousiast?", a:["aan de slag"], ph:"reactie…"},
+   {type:"text", q:"Het regent op de dag van het festival. Wij bepalen het weer niet en kunnen er niets aan veranderen. Wat zeg je?", a:["we hebben hier geen invloed op","wij hebben hier geen invloed op"], ph:"reactie…"},
+   {type:"text", q:"Je wil je persoonlijke mening geven over een film. Met welke uitdrukking begin je je zin?", hint:"(… is deze film te lang)", a:["volgens mij"], ph:"begin van de zin…"},
+   {type:"text", q:"Je legt uit dat je moeheid een oorzaak heeft, namelijk je slechte slaap. Welke uitdrukking gebruik je?", hint:"(… mijn slechte slaap)", a:["het heeft te maken met"], ph:"uitdrukking…"},
+   {type:"text", q:"Je legt uit dat twee dingen met elkaar samenhangen. Welke uitdrukking gebruik je?", hint:"(… mijn gezondheid)", a:["het is verbonden met"], ph:"uitdrukking…"},
+ ]},
+
+ { title:"Het lijkt — kies de juiste vorm", sub:"Welke Nederlandse zin is correct?", items:[
+   {type:"mc", q:"'Wygląda na to, że będzie padać.' =", opts:["Het lijkt erop dat het gaat regenen.","Het lijkt het gaat regenen.","Het lijkt me regenen.","Het lijkt alsof regenen."], a:"Het lijkt erop dat het gaat regenen."},
+   {type:"mc", q:"'To wydaje się trudne.' =", opts:["Het lijkt moeilijk.","Het lijkt te moeilijk dat.","Het lijkt erop moeilijk.","Het lijkt alsof moeilijk."], a:"Het lijkt moeilijk."},
+   {type:"mc", q:"'Wydaje mi się, że to interesująca książka.' =", opts:["Het lijkt me een interessant boek.","Het lijkt een interessant boek te.","Het lijkt erop een interessant boek.","Het lijkt alsof interessant boek."], a:"Het lijkt me een interessant boek."},
+   {type:"mc", q:"'Wygląda, jakby on był zmęczony.' =", opts:["Het lijkt alsof hij moe is.","Het lijkt dat hij moe.","Het lijkt hij moe is.","Het lijkt me hij moe."], a:"Het lijkt alsof hij moe is."},
+   {type:"text", q:"Vul aan: 'Het lijkt <span class='gap'>___</span> dat iedereen tevreden is.'", hint:"(spreektaal: wygląda na to, że…)", a:["erop"], ph:"…"},
+ ]},
+
+ { title:"Synoniemen &amp; tegenstellingen", sub:"Coachingwoordenschat.", items:[
+   {type:"mc", q:"Synoniem van 'twijfelen':", opts:["onzeker zijn","bereiken","evalueren","geven"], a:"onzeker zijn"},
+   {type:"mc", q:"Synoniem van 'behalen':", opts:["bereiken","onzeker zijn","evalueren","geven"], a:"bereiken"},
+   {type:"mc", q:"Synoniem van 'beoordelen':", opts:["evalueren","bereiken","geven","onzeker zijn"], a:"evalueren"},
+   {type:"mc", q:"Synoniem van 'duidelijkheid':", opts:["helderheid","onzekerheid","twijfel","rust"], a:"helderheid"},
+   {type:"mc", q:"Tegenstelling van 'duidelijkheid':", opts:["onzekerheid","succes","resultaat","helderheid"], a:"onzekerheid"},
+   {type:"mc", q:"Tegenstelling van 'voldoende':", opts:["onvoldoende","geweldig","gemakkelijk","genoeg"], a:"onvoldoende"},
+   {type:"mc", q:"Tegenstelling van 'behalen':", opts:["verliezen","opbouwen","verdienen","bereiken"], a:"verliezen"},
+   {type:"mc", q:"Tegenstelling van 'dankbaar':", opts:["ontevreden","gelukkig","rustig","blij"], a:"ontevreden"},
+   {type:"mc", q:"Tegenstelling van 'duidelijk':", opts:["onduidelijk","helder","zeker","logisch"], a:"onduidelijk"},
+ ]},
+];
+
+/* ============================================================
+   ENGINE
+   ============================================================ */
+function norm(s){
+  return (s||"")
+    .toLowerCase()
+    .replace(/[.,!?;:'"„“”‚‘’`´()\[\]{}«»…]/g,"")
+    .replace(/[-–—]/g," ")
+    .replace(/\s+/g," ")
+    .trim();
+}
+function shuffle(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+let TOTAL=0, good=0, bad=0, answered=0;
+const quiz=document.getElementById("quiz");
+
+const SECTIONS = shuffle(DATA);   // shuffle section order each load
+
+SECTIONS.forEach((sec,si)=>{
+  const s=document.createElement("section");
+  s.className="part";
+  s.innerHTML=`<div class="part-head"><span class="part-num">${si+1}</span><h2>${sec.title}</h2></div><p class="part-sub">${sec.sub}</p>`;
+  const items = shuffle(sec.items);   // shuffle item order each load
+  items.forEach((it)=>{
+    TOTAL++;
+    const card=document.createElement("div");
+    card.className="q";
+    const badge = it.type==="mc" ? "Meerkeuze" : "Typ het antwoord";
+    const hint = it.hint ? `<span class="hint">${it.hint}</span>` : "";
+    card.innerHTML=`<div class="qhead"><span class="badge">${badge}</span><div class="prompt">${it.q}${hint}</div></div>`;
+    const body=document.createElement("div");
+    card.appendChild(body);
+    const fb=document.createElement("div"); fb.className="fb";
+
+    if(it.type==="mc"){
+      const wrap=document.createElement("div"); wrap.className="opts";
+      shuffle(it.opts).forEach(o=>{      // shuffle answer options each load
+        const b=document.createElement("button");
+        b.className="opt"; b.type="button"; b.dataset.val=o;
+        b.innerHTML=`<span class="mark">✓</span><span>${o}</span>`;
+        b.onclick=()=>{
+          if(card.dataset.done) return;
+          const correct = norm(o)===norm(it.a);
+          [...wrap.children].forEach(c=>c.disabled=true);
+          b.classList.add("chosen");
+          if(correct){ b.classList.add("correct"); mark(true,fb,null); }
+          else{
+            b.classList.add("wrong");
+            [...wrap.children].forEach(c=>{ if(norm(c.dataset.val)===norm(it.a)) c.classList.add("reveal"); });
+            mark(false,fb,it.a);
+          }
+          finish(card);
+        };
+        wrap.appendChild(b);
+      });
+      body.appendChild(wrap);
+    } else {
+      const line=document.createElement("div"); line.className="answerline";
+      const inp=document.createElement("input"); inp.type="text"; inp.placeholder=it.ph||"typ hier…"; inp.autocomplete="off"; inp.spellcheck=false;
+      const btn=document.createElement("button"); btn.className="btn"; btn.type="button"; btn.textContent="Controleer";
+      const check=()=>{
+        if(card.dataset.done) return;
+        const val=inp.value.trim();
+        if(!val){ inp.focus(); return; }
+        const ok = it.a.some(acc=>norm(acc)===norm(val));
+        inp.disabled=true; btn.disabled=true;
+        if(ok) mark(true,fb,null); else mark(false,fb,it.a[0]);
+        finish(card);
+      };
+      btn.onclick=check;
+      inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); check(); }});
+      line.appendChild(inp); line.appendChild(btn); body.appendChild(line);
+    }
+    card.appendChild(fb);
+    s.appendChild(card);
+  });
+  quiz.appendChild(s);
+});
+
+function mark(ok,fb,solution){
+  if(ok){ good++; fb.className="fb ok show"; fb.textContent="Goed! ✓"; }
+  else{ bad++; fb.className="fb no show"; fb.innerHTML=`Helaas. <span class="sol">Juist antwoord: <b>${solution}</b></span>`; }
+  answered++;
+  update();
+}
+function finish(card){ card.dataset.done="1"; card.classList.add("done"); if(answered===TOTAL) showResults(); }
+
+function update(){
+  document.getElementById("cGood").textContent=good;
+  document.getElementById("cBad").textContent=bad;
+  document.getElementById("cLeft").textContent=TOTAL-answered;
+  const pct = TOTAL? Math.round((answered/TOTAL)*100):0;
+  document.getElementById("bar").style.width=pct+"%";
+  document.getElementById("pctLbl").textContent=pct+"%";
+}
+
+function showResults(){
+  const score = Math.round((good/TOTAL)*100);
+  const r=document.getElementById("results");
+  document.getElementById("ring").style.setProperty("--pct",score);
+  document.getElementById("ringPct").innerHTML=score+"%<small>score</small>";
+  document.getElementById("resGood").textContent=good;
+  document.getElementById("resBad").textContent=bad;
+  document.getElementById("resTot").textContent=TOTAL;
+  let title, msg;
+  if(score>=90){ title="Uitstekend! 🎉"; msg="Bijna alles goed. Je beheerst deze woordenschat heel goed."; }
+  else if(score>=75){ title="Goed gedaan! 👏"; msg="Een sterk resultaat. Herbekijk even de fouten en je zit op niveau."; }
+  else if(score>=50){ title="Niet slecht!"; msg="Een goede basis. Oefen de moeilijke woorden nog eens en probeer opnieuw."; }
+  else{ title="Blijven oefenen 💪"; msg="Geen probleem — herbekijk de juiste antwoorden hierboven en doe de toets nog een keer."; }
+  document.getElementById("resTitle").textContent=title;
+  document.getElementById("resMsg").textContent=msg;
+  r.classList.add("show");
+  r.scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+update();
+document.getElementById("cLeft").textContent=TOTAL;
+</script>
+</body>
+</html>
